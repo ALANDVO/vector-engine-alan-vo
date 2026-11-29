@@ -25,13 +25,17 @@ Tests: `backend/tests/test_health.py`, `frontend/src/__tests__/App.test.tsx`
 
 ### auth-oidc — OIDC authentication with Keycloak (PKCE flow)
 
-Status: in_progress
+Status: done
 
 Acceptance:
-- Login redirects to Keycloak
+- Login redirects to Keycloak (authorization URL with PKCE)
 - Callback exchanges code for tokens
 - Protected endpoints require valid token
 - Logout clears session
+
+Implementation: `backend/app/main.py`, `backend/app/auth/routes.py`, `backend/app/auth/service.py`, `backend/app/auth/models.py`, `backend/app/auth/schemas.py`, `backend/.env`, `backend/tests/test_auth.py`
+
+Tests: `backend/tests/test_auth.py::TestPKCEService`, `backend/tests/test_auth.py::TestAuthEndpoints`, `backend/tests/test_auth.py::TestOIDCClient`, `backend/tests/test_auth.py::TestAuthService`
 
 ### vector-engine — Vector embedding storage and similarity search
 
