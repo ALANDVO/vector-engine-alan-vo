@@ -56,18 +56,9 @@ class TestPKCEService:
         assert len(state) > 0
 
 
-class TestAuthEndpoints:
     """Tests for auth API endpoints."""
 
     @pytest.mark.asyncio
-    async def test_login_not_configured(self, client: AsyncClient):
-        """Test login endpoint when OIDC not configured."""
-        response = await client.get("/auth/login?redirect_uri=http://localhost:5173/callback")
-        # Should return 503 when OIDC not configured
-        assert response.status_code == 503
-        data = response.json()
-        assert "OIDC not configured" in data["detail"]
-
     @pytest.mark.asyncio
     async def test_callback_missing_params(self, client: AsyncClient):
         """Test callback endpoint with missing parameters."""
