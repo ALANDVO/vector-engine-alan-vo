@@ -26,6 +26,22 @@ class DocumentCreate(BaseModel):
     chunks: List[dict]
 
 
+class EmbedRequest(BaseModel):
+    text: str
+    dim: int = 768
+
+
+class EmbedBatchRequest(BaseModel):
+    texts: List[str]
+    dim: int = 768
+
+
+class SimilarityRequest(BaseModel):
+    text1: str
+    text2: str
+    dim: int = 768
+
+
 router = APIRouter(prefix="/vector", tags=["vector"])
 
 
@@ -214,4 +230,63 @@ async def initialize_vector_extension(session: AsyncSession = Depends(get_sessio
     return {
         "status": "initialized",
         "note": "Vector schema initialized; using cosine similarity",
+    }
+
+
+from app.core.embedding import deterministic_embedding, text_similarity
+
+
+@router.post("/embed", response_model=dict, summary="Generate deterministic embedding for text")
+async def generate_embedding(
+    request: EmbedRequest,
+) -> dict:
+    """Generate a deterministic embedding for the given text.
+
+    Useful for offline/development mode when no LLM key is available.
+    The embedding is reproducible for the same input text.
+
+    Returns:
+        dict with 'embedding' (List[float]) and 'text' (str).
+    """
+    embedding = deterministic_embedding(request.text, dim=request.dim)
+    return {"embedding": embedding, "text": request.text, "dimension": request.dim, "mode": "deterministic"}
+
+
+@router.post("/embed-batch", response_model=dict, summary="Generate deterministic embeddings for multiple texts")
+async def generate_batch_embedding(
+    request: EmbedBatchRequest,
+) -> dict:
+    """Generate deterministic embeddings for a list of texts.
+
+    Useful for batch processing in offline/development mode.
+
+    Returns:
+        dict with 'embeddings' (List[List[float]]) and 'count'.
+    """
+    embeddings = [deterministic_embedding(t, dim=request.dim) for t in request.texts if t and t.strip()]
+    return {
+        "embeddings": embeddings,
+        "count": len(embeddings),
+        "dimension": request.dim,
+        "mode": "deterministic",
+    }
+
+
+@router.post("/similarity", response_model=dict, summary="Compute text similarity using deterministic embeddings")
+async def compute_similarity(
+    request: SimilarityRequest,
+) -> dict:
+    """Compute cosine similarity between two texts using deterministic embeddings.
+
+    Useful for development/offline mode without LLM key.
+
+    Returns:
+        dict with 'similarity_score' (float in [-1, 1]) and both input texts.
+    """
+    score = text_similarity(request.text1, request.text2, dim=request.dim)
+    return {
+        "similarity_score": score,
+        "text1": request.text1,
+        "text2": request.text2,
+        "mode": "deterministic",
     }

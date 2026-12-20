@@ -39,13 +39,17 @@ Tests: `backend/tests/test_auth.py::TestPKCEService`, `backend/tests/test_auth.p
 
 ### vector-engine — Vector embedding storage and similarity search
 
-Status: planned
+Status: in_progress
 
 Acceptance:
-- Store document chunks with embeddings
-- Similarity search returns ranked results
-- Batch embedding generation endpoint
-- Deterministic offline mode without LLM key
+- Store document chunks with embeddings ✅
+- Similarity search returns ranked results ✅
+- Batch embedding generation endpoint (implemented as /embed and /embed-batch)
+- Deterministic offline mode without LLM key (implemented as deterministic_embedding utility)
+
+Implementation: `backend/app/core/embedding.py`, `backend/app/api/v1/vector.py`
+
+Tests: `backend/tests/test_vector.py::test_store_chunk`, `backend/tests/test_vector.py::test_search_chunks`, `backend/tests/test_vector.py::test_deterministic_embedding`, `backend/tests/test_vector.py::test_deterministic_batch_embedding`
 
 ### rag-workflow — RAG workflow: ingest, search, generate
 

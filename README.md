@@ -1,6 +1,6 @@
 # vector-engine-alan-vo — Alan Vo
 
-Current version: `1.8.0`.
+Current version: `1.9.0`.
 
 > Work in progress. This checkpoint may be incomplete or fail tests. See PLAN.md and STATUS.md before use.
 
@@ -53,6 +53,22 @@ Copy `.env.example` to `.env` and adjust values:
 - `CORS_ORIGINS` — Comma-separated allowed origins
 - `VITE_API_BASE` — Frontend API base URL (default: `http://127.0.0.1:8000/health`)
 
+
+
+## Deterministic Offline Embeddings
+
+The vector engine includes a deterministic hash-based embedding function that can
+generate embeddings without an LLM API key. This is useful for development and
+testing environments.
+
+- **`GET /vector/embed`** — Generate a deterministic embedding for a single text
+- **`POST /vector/embed-batch`** — Generate deterministic embeddings for multiple texts
+- **`POST /vector/similarity`** — Compute cosine similarity between two texts
+
+Embeddings are reproducible for the same input text, enabling consistent
+similarity search without requiring an OpenAI/Anthropic key.
+
+See `backend/app/core/embedding.py` for the implementation.
 ## Project Structure
 
 ```
