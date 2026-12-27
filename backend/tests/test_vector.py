@@ -179,6 +179,18 @@ async def test_deterministic_embedding_empty(client: AsyncClient):
     assert all(v == 0.0 for v in data["embedding"])
 
 
+
+@pytest.mark.asyncio
+async def test_deterministic_embedding_whitespace(client: AsyncClient):
+    """Test deterministic embedding with whitespace-only string."""
+    response = await client.post(
+        "/vector/embed",
+        json={"text": "   "},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    # Whitespace-only text should return zero vector
+    assert all(v == 0.0 for v in data["embedding"])
 @pytest.mark.asyncio
 async def test_deterministic_batch_embedding(client: AsyncClient):
     """Test batch deterministic embedding."""
